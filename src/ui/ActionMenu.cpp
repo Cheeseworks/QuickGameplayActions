@@ -4,30 +4,14 @@
 
 #include <rhatt/prelude.h>
 
+#include <rhatt/json/cocos.hpp>
+
 #include <Geode/Geode.hpp>
 
 using namespace geode::prelude;
 using namespace cw::gps;
 
-Result<CCPoint> matjson::Serialize<CCPoint>::fromJson(matjson::Value const& value) {
-    CCPoint out;
-
-    GEODE_UNWRAP_INTO(out.x, value["x"].asFloat());
-    GEODE_UNWRAP_INTO(out.y, value["y"].asFloat());
-
-    return Ok(out);
-}
-
-matjson::Value matjson::Serialize<CCPoint>::toJson(CCPoint const& value) {
-    auto out = matjson::Value();
-    out["x"] = value.x;
-    out["y"] = value.y;
-
-    return out;
-}
-
-class ActionMenu::Impl final {
-public:
+struct ActionMenu::Impl final {
     Ref<CircleButtonSprite> sprite = nullptr;
 
     CCNode* menu = nullptr;
@@ -39,6 +23,7 @@ public:
     bool useExit = Mod::get()->getSettingValue<bool>("exit");
 
     bool show = Mod::get()->getSavedValue<bool>("visible", true);
+    bool drag = Mod::get()->getSettingValue<bool>("drag");
     bool toggleOnPress = Mod::get()->getSettingValue<bool>("toggle-press");
 
     float scale = Mod::get()->getSettingValue<float>("scale");
@@ -112,10 +97,10 @@ bool ActionMenu::init(PlayLayer* pl) {
             "GJ_practiceBtn_001.png",
             "toggle-practice-btn",
             [this, pl](Button* sender) {
-                {
-                    if (pl) pl->togglePracticeMode(!pl->m_isPracticeMode);
-                    sender->setDisplayNode(CCSprite::createWithSpriteFrameName(pl->m_isPracticeMode ? "GJ_normalBtn_001.png" : "GJ_practiceBtn_001.png"));
-                };
+                if (pl) pl->togglePracticeMode(!pl->m_isPracticeMode);
+
+                sender->setDisplayNode(CCSprite::createWithSpriteFrameName(pl->m_isPracticeMode ? "GJ_normalBtn_001.png" : "GJ_practiceBtn_001.png"));
+                sender->setOpacity(m_impl->opacity);
             },
         },
         ActionItem{
@@ -218,7 +203,7 @@ bool ActionMenu::ccTouchBegan(CCTouch* touch, CCEvent*) {
         auto const box = m_impl->sprite->boundingBox();
 
         if (box.containsPoint(convertToNodeSpace(touch->getLocation()))) {
-            m_impl->isDragging = true;
+            m_impl->isDragging = m_impl->drag;
 
             m_impl->comparePos = getPosition();
             m_impl->dragStartPos = ccpSub(getPosition(), touch->getLocation());
@@ -243,7 +228,7 @@ bool ActionMenu::ccTouchBegan(CCTouch* touch, CCEvent*) {
                 )
             );
 
-            return true;  // swallow like a
+            return true;  // swallows like a
         };
     };
 
@@ -251,7 +236,7 @@ bool ActionMenu::ccTouchBegan(CCTouch* touch, CCEvent*) {
 }
 
 void ActionMenu::ccTouchMoved(CCTouch* touch, CCEvent*) {
-    if (m_impl->isDragging) {
+    if (m_impl->drag && m_impl->isDragging) {
         auto const touchLocation = touch->getLocation();
         auto const newLocation = ccpAdd(touchLocation, m_impl->dragStartPos);
 
@@ -298,6 +283,17 @@ void ActionMenu::ccTouchEnded(CCTouch* touch, CCEvent*) {
 #ifdef CW_TESTING
         log::debug("Menu position stopped and saved at ({}, {})", m_impl->dragStartPos.x, m_impl->dragStartPos.y);
 #endif
+    };
+}
+
+void ActionMenu::togglePractice(bool on) {
+#ifdef CW_TESTING
+    log::trace("Setting practice mode to {}", on);
+#endif
+
+    if (auto btn = typeinfo_cast<Button*>(m_impl->menu->getChildByID("toggle-practice-btn"))) {
+        btn->setDisplayNode(CCSprite::createWithSpriteFrameName(on ? "GJ_normalBtn_001.png" : "GJ_practiceBtn_001.png"));
+        btn->setOpacity(m_impl->opacity);
     };
 }
 

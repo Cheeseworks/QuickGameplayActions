@@ -1,6 +1,7 @@
 # v1.0.10 
 - Ported to Geometry Dash version `2.2091`
-  - Bumped Geode loader support to `v6.0.0`
+  - Bumped Geode loader support to `v6.1.0`
+- Integrated [Rat's Library](https://geode-sdk.org/mods/cheeseworks.api) API mod
 - Internal improvements
 
 # v1.0.9 

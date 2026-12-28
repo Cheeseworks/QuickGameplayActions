@@ -1,0 +1,49 @@
+name: Publish to Geode Index
+
+on:
+    release:
+        types: [published]
+
+jobs:
+    publish:
+        runs-on: ubuntu-latest
+        permissions:
+            id-token: write
+            contents: read
+
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Get mod ID
+              id: mod
+              run: |
+                  MOD_ID=$(jq -er '.id | strings | select(length > 0)' mod.json)
+                  echo "mod_id=$MOD_ID" >> "$GITHUB_OUTPUT"
+
+            - name: Get Geode publishing token
+              id: auth
+              env:
+                  MOD_ID: ${{ steps.mod.outputs.mod_id }}
+              run: |
+                  OIDC=$(curl -sf -H "Authorization: bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+                    "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=https://api.geode-sdk.org" | jq -r .value)
+                  PAYLOAD=$(jq -n --arg token "$OIDC" --arg mod_id "$MOD_ID" \
+                    '{token: $token, mod_id: $mod_id}')
+                  TOKEN=$(curl -sf -X POST https://api.geode-sdk.org/v1/oidc/exchange \
+                    -H "Content-Type: application/json" \
+                    -d "$PAYLOAD" | jq -r .payload)
+                  echo "::add-mask::$TOKEN"
+                  echo "token=$TOKEN" >> "$GITHUB_OUTPUT"
+
+            - name: Submit version
+              env:
+                  MOD_ID: ${{ steps.mod.outputs.mod_id }}
+                  TOKEN: ${{ steps.auth.outputs.token }}
+              run: |
+                  DOWNLOAD_LINK="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/${MOD_ID}.geode"
+                  PAYLOAD=$(jq -n --arg download_link "$DOWNLOAD_LINK" \
+                    '{download_link: $download_link}')
+                  curl -sf -X POST "https://api.geode-sdk.org/v1/mods/${MOD_ID}/versions" \
+                    -H "Authorization: Bearer $TOKEN" \
+                    -H "Content-Type: application/json" \
+                    -d "$PAYLOAD"

@@ -1,5 +1,5 @@
 {
-    "geode": "6.0.0-beta.1",
+    "geode": "6.1.0",
     "gd": {
         "win": "2.2091",
         "android": "2.2091",
@@ -8,7 +8,7 @@
     },
     "id": "cheeseworks.quickgameplayactions",
     "name": "Gameplay Shortcuts",
-    "version": "1.0.10-beta.1",
+    "version": "1.0.10",
     "developers": [
         "Cheeseworks"
     ],
@@ -24,6 +24,9 @@
         "enhancement",
         "utility"
     ],
+    "dependencies": {
+        "cheeseworks.api": ">=1.0.0"
+    },
     "settings": {
         "btns": {
             "type": "title",
@@ -58,6 +61,12 @@
             "type": "title",
             "name": "Interface",
             "description": "Customize your interface."
+        },
+        "drag": {
+            "type": "bool",
+            "name": "Allow Dragging",
+            "description": "Enable the ability to drag the menu in-game.",
+            "default": true
         },
         "scale": {
             "type": "float",
