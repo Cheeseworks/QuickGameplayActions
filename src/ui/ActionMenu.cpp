@@ -138,9 +138,10 @@ bool ActionMenu::init(PlayLayer* pl) {
                 std::move(b.callback)
             );
             btn->setID(std::move(b.id));
-            btn->setScale(m_impl->scale * b.scale);
             btn->setOpacity(m_impl->opacity);
             btn->setScaleMultiplier(1.125f);
+
+            btn->setScale(std::clamp((65.0f * m_impl->scale) / btn->getScaledContentHeight(), 0.125f, 5.0f));
 
             m_impl->menu->addChild(btn);
         };

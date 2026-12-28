@@ -1,3 +1,6 @@
+# v1.0.11 
+- Hotfix
+
 # v1.0.10 
 - Ported to Geometry Dash version `2.2091`
   - Bumped Geode loader support to `v6.1.0`

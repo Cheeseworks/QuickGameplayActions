@@ -51,3 +51,7 @@ class $modify(ShortcutsUILayer, UILayer) {
     }
 };
 #endif
+
+$on_mod(Loaded) {
+    (void)Mod::get()->registerCustomSettingType("kofi", &cw::KofiSettingV3::parse);
+}

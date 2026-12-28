@@ -8,7 +8,7 @@
     },
     "id": "cheeseworks.quickgameplayactions",
     "name": "Gameplay Shortcuts",
-    "version": "1.0.10",
+    "version": "1.0.11",
     "developers": [
         "Cheeseworks"
     ],
@@ -28,6 +28,9 @@
         "cheeseworks.api": ">=1.0.0"
     },
     "settings": {
+        "kofi": {
+            "type": "custom:kofi"
+        },
         "btns": {
             "type": "title",
             "name": "Shortcuts",
