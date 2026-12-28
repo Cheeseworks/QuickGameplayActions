@@ -248,7 +248,7 @@ void ActionMenu::ccTouchMoved(CCTouch* touch, CCEvent*) {
 }
 
 void ActionMenu::ccTouchEnded(CCTouch* touch, CCEvent*) {
-    if (m_impl->isDragging) {
+    if (m_impl->isDragging || !m_impl->drag) {
         auto pos = ccpSub(getPosition(), touch->getLocation());
         if (m_impl->toggleOnPress && m_impl->isDistant(m_impl->comparePos, getPosition(), 5.0f)) setVisible(!m_impl->show);
 
