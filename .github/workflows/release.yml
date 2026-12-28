@@ -7,6 +7,8 @@ jobs:
     release:
         name: Release
         runs-on: ubuntu-latest
+        outputs:
+            tag: ${{ steps.release-tag.outputs.tag }}
         permissions:
             contents: write
 
@@ -36,6 +38,10 @@ jobs:
                   token: ${{ secrets.GITHUB_TOKEN }}
                   workflow: build.yml
 
+            - name: Get published tag
+              id: release-tag
+              run: echo "tag=v$(jq -er '.version | strings | select(length > 0) | ltrimstr("v")' mod.json)" >> "$GITHUB_OUTPUT"
+
             - name: Send Discord webhook
               if: ${{ steps.check-discord.outputs.has-webhook == 'true' }}
               uses: Cheeseworks/mod-discord-webhooks/geode@main
@@ -43,3 +49,13 @@ jobs:
                   webhook-url: ${{ steps.check-discord.outputs.webhook-url }}
                   content: "-# <@&1478754024240054292>" # release alert role
                   changelog: ${{ steps.publish-release.outputs.changelog }}
+
+    publish-geode:
+        name: Publish to Geode Index
+        needs: release
+        permissions:
+            contents: read
+            id-token: write
+        uses: ./.github/workflows/publish.yml
+        with:
+            tag: ${{ needs.release.outputs.tag }}

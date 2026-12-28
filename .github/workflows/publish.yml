@@ -1,8 +1,12 @@
 name: Publish to Geode Index
 
 on:
-    release:
-        types: [published]
+    workflow_call:
+        inputs:
+            tag:
+                description: The tag of the published release
+                required: true
+                type: string
 
 jobs:
     publish:
@@ -39,8 +43,9 @@ jobs:
               env:
                   MOD_ID: ${{ steps.mod.outputs.mod_id }}
                   TOKEN: ${{ steps.auth.outputs.token }}
+                  TAG: ${{ inputs.tag }}
               run: |
-                  DOWNLOAD_LINK="https://github.com/${GITHUB_REPOSITORY}/releases/download/${GITHUB_REF_NAME}/${MOD_ID}.geode"
+                  DOWNLOAD_LINK="https://github.com/${GITHUB_REPOSITORY}/releases/download/${TAG}/${MOD_ID}.geode"
                   PAYLOAD=$(jq -n --arg download_link "$DOWNLOAD_LINK" \
                     '{download_link: $download_link}')
                   curl -sf -X POST "https://api.geode-sdk.org/v1/mods/${MOD_ID}/versions" \
